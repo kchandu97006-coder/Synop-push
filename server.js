@@ -20,7 +20,9 @@ const path = require('path');
 
 const app = express();
 app.use(bodyParser.json({ limit: '256kb' }));
-app.use(express.static(path.join(__dirname, '..', 'client')));
+// Files are uploaded flat (no client/server subfolders), so serve
+// everything from this same directory.
+app.use(express.static(__dirname));
 
 // Visiting the bare domain lands on the app instead of a 404.
 app.get('/', (req, res) => res.redirect('/pwa.html'));
