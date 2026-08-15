@@ -1,0 +1,1020 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SYNOP Auto-Transmitter | IMD Hyderabad</title>
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#2a5298">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect fill='%232a5298' width='192' height='192' rx='24'/%3E%3Ctext x='96' y='120' font-size='100' text-anchor='middle' fill='white'%3E%F0%9F%8C%A4%3C/text%3E%3C/svg%3E">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+    min-height: 100vh; padding: 15px; color: #333;
+  }
+  .container { max-width: 1200px; margin: 0 auto; }
+  .header { background:#f0f4d8; padding:20px; border-radius:10px; text-align:center; margin-bottom:20px; box-shadow:0 4px 6px rgba(0,0,0,.1); }
+  .header h1 { color:#5a1a5a; font-size:22px; margin-bottom:5px; }
+  .header p { color:#5a1a5a; font-size:13px; }
+  .main-box { background:#f0f4d8; padding:20px; border-radius:10px; box-shadow:0 4px 6px rgba(0,0,0,.1); }
+  .section { margin-bottom:20px; padding:18px; background:#fff; border-radius:8px; border-left:4px solid #2a5298; }
+  .section-title { font-size:16px; font-weight:bold; color:#2a5298; margin-bottom:12px; }
+  .form-row { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:12px; margin-bottom:12px; }
+  .form-group { display:flex; flex-direction:column; }
+  .form-group label { font-weight:bold; margin-bottom:4px; color:#333; font-size:12px; }
+  .form-group input, .form-group select, .form-group textarea {
+    padding:10px; border:2px solid #ddd; border-radius:5px; font-size:14px; background:#fff;
+  }
+  .form-group input[readonly] { background:#f4f4f4; color:#555; }
+  .form-group input.bad, .form-group select.bad, .synop-textarea.bad { border-color:#dc3545 !important; background:#fff5f5; }
+  .synop-textarea { width:100%; min-height:80px; font-family:'Courier New', monospace; font-size:14px; }
+  .auto-detect-box { background:#d4edda; padding:12px; border-radius:5px; margin-bottom:12px; border-left:4px solid #28a745; }
+  .detect-item { margin:4px 0; font-size:13px; }
+  .hint { font-size:11px; color:#777; margin-top:2px; }
+  .button-group { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:15px; }
+  .button-group .full { grid-column:1 / -1; }
+  button {
+    padding:14px 16px; border:none; border-radius:6px; font-size:14px;
+    font-weight:bold; cursor:pointer; transition:all .15s; color:#fff; width:100%;
+  }
+  .btn-primary { background:#4CAF50; } .btn-primary:hover { background:#45a049; }
+  .btn-secondary { background:#2196F3; } .btn-secondary:hover { background:#0b7dda; }
+  .btn-warning { background:#ff9800; } .btn-warning:hover { background:#e68900; }
+  .btn-info { background:#9c27b0; } .btn-info:hover { background:#7b1fa2; }
+  .btn-danger { background:#f44336; } .btn-danger:hover { background:#da190b; }
+  .status-box { padding:12px; border-radius:6px; margin-top:15px; display:none; font-weight:bold; font-size:14px; text-align:center; }
+  .status-box.success { background:#d4edda; color:#155724; border:2px solid #28a745; display:block; }
+  .status-box.warning { background:#fff3cd; color:#856404; border:2px solid #ffc107; display:block; }
+  .status-box.error { background:#f8d7da; color:#721c24; border:2px solid #dc3545; display:block; text-align:left; }
+  .note-box { background:#fff3cd; padding:10px; border-radius:5px; margin-bottom:10px; border-left:4px solid #ffc107; font-size:12px; line-height:1.5; }
+  .error-list { margin-top:8px; font-size:12px; }
+  .error-list li { margin-left:18px; }
+
+  .preset-btn { padding: 6px 10px; border: 1px solid #ccc; border-radius: 5px;
+    background: #e2e8f0; color: #333; font-size: 11px; font-weight: 600;
+    cursor: pointer; transition: all 0.15s; }
+  .preset-btn:hover { background: #2a5298; color: #fff; border-color: #2a5298; }
+  @keyframes bounce { from { transform: translateY(0); } to { transform: translateY(-15px); } }
+  @keyframes pulseBtn { 0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.08); } }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <h1>🌤️ SYNOP Auto-Transmitter</h1>
+    <p>Meteorological Centre, Hyderabad | IMD</p>
+  </div>
+
+  <div class="main-box">
+
+    <!-- ═══════════════════════════════════════════════════════ -->
+    <!-- ALARM SCHEDULER — Auto-Transmit                        -->
+    <!-- ═══════════════════════════════════════════════════════ -->
+    <div class="section" id="alarmSection">
+      <div class="section-title">⏰ Alarm Scheduler</div>
+      <div class="note-box">
+        <strong>Step 1:</strong> Paste SYNOP code → <strong>Step 2:</strong> Tap 🔔 Notify below (enables server-scheduled sending) → <strong>Step 3:</strong> Click 💾 Save.
+        The server sends this data automatically at every synoptic hour (00/03/06/09/12/15/18/21 UTC) — no need to keep the app open, unlocked, or even running. You'll get a push notification confirming each send. The old on-device alarm below still works as a manual backup.
+      </div>
+
+      <div class="form-row">
+        <div class="form-group" style="grid-column: 1 / -1;">
+          <label>📲 Add to Home Screen (Recommended):</label>
+          <div style="background:#f0f4d8;padding:12px;border-radius:8px;border:2px solid #7c3aed;margin-bottom:8px;">
+            <div style="font-size:12px;font-weight:bold;color:#5a1a5a;margin-bottom:6px;">Why? Works offline, full-screen, more reliable alarms</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" id="installBtn" class="btn-primary" style="background:#7c3aed;font-size:14px;">📲 Try Auto-Install</button>
+              <button type="button" id="chromeInstallBtn" class="btn-secondary" style="background:#4285f4;font-size:12px;">⋮ Chrome Menu → Add to Home Screen</button>
+              <button type="button" id="samsungInstallBtn" class="btn-secondary" style="background:#1428a0;font-size:12px;">⋮ Samsung Menu → Add page to → Home screen</button>
+            </div>
+          </div>
+          <div class="hint" id="installHint">If auto-install doesn't work, use your browser's menu (⋮) → "Add to Home screen"</div>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Alarm Time (UTC):</label>
+          <input type="time" id="alarmTime" value="06:00" style="font-size:16px;">
+          <div class="hint">Synoptic: 00, 03, 06, 09, 12, 15, 18, 21</div>
+        </div>
+        <div class="form-group">
+          <label>Presets:</label>
+          <div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:2px;">
+            <button type="button" class="preset-btn" data-time="00:00">00:00</button>
+            <button type="button" class="preset-btn" data-time="03:00">03:00</button>
+            <button type="button" class="preset-btn" data-time="06:00">06:00</button>
+            <button type="button" class="preset-btn" data-time="09:00">09:00</button>
+            <button type="button" class="preset-btn" data-time="12:00">12:00</button>
+            <button type="button" class="preset-btn" data-time="15:00">15:00</button>
+            <button type="button" class="preset-btn" data-time="18:00">18:00</button>
+            <button type="button" class="preset-btn" data-time="21:00">21:00</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Wake Lock 🔒:</label>
+          <button type="button" id="wakeLockBtn" class="btn-secondary" style="background:#6b7280;">Enable</button>
+          <div class="hint" id="wakeLockHint">Off — screen may lock</div>
+        </div>
+        <div class="form-group">
+          <label>Notify 🔔:</label>
+          <button type="button" id="notifyBtn" class="btn-secondary" style="background:#3b82f6;">Enable</button>
+          <div class="hint" id="notifyHint">Off — no background alert</div>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Status:</label>
+          <div id="alarmStatusBox" style="padding:10px;background:#f4f4f4;border-radius:5px;font-family:monospace;font-size:13px;color:#555;min-height:40px;">Ready</div>
+        </div>
+      </div>
+
+      <div class="button-group">
+        <button type="button" class="btn-primary" id="sendNowBtn" style="background:#dc2626;font-size:16px;">🚀 SEND NOW</button>
+        <button type="button" class="btn-primary" id="saveDataBtn" style="background:#2563eb;">💾 Save</button>
+        <button type="button" class="btn-primary" id="setAlarmBtn">⏰ SET</button>
+        <button type="button" class="btn-danger" id="cancelAlarmBtn">❌ CANCEL</button>
+        <button type="button" class="btn-warning" id="testAlarmBtn">🔔 Test</button>
+        <button type="button" class="btn-info" id="testSubmitBtn">🚀 Test Send</button>
+      </div>
+
+      <audio id="keepAliveAudio" loop style="display:none;">
+        <source src="data:audio/wav;base64,UklGRigAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQQAAAAAAA==" type="audio/wav">
+      </audio>
+    </div>
+
+    <!-- FULL SCREEN ALARM OVERLAY -->
+    <div id="alarmOverlay" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:#dc2626;z-index:99999;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;">
+      <div style="font-size:72px;margin-bottom:15px;animation:bounce 0.6s infinite alternate;">🚨</div>
+      <div style="font-size:32px;font-weight:bold;color:#fff;margin-bottom:8px;">SYNOP TIME!</div>
+      <div id="overlayMsg" style="font-size:16px;color:#fecaca;margin-bottom:25px;">Tap below to send both forms</div>
+      <button id="overlaySendBtn" style="padding:22px 44px;font-size:22px;font-weight:bold;border:none;border-radius:16px;background:#fff;color:#dc2626;cursor:pointer;box-shadow:0 8px 30px rgba(0,0,0,0.3);animation:pulseBtn 1s infinite;">🚀 TAP TO SEND</button>
+      <div style="margin-top:15px;font-size:11px;color:#fca5a5;">Sound + vibration active</div>
+      <button id="overlayDismiss" style="margin-top:25px;padding:8px 20px;border:1px solid rgba(255,255,255,0.4);border-radius:6px;background:transparent;color:#fff;font-size:11px;cursor:pointer;">Dismiss</button>
+    </div>
+
+
+    <div class="section">
+      <div class="section-title">1️⃣ Enter SYNOP Code</div>
+      <div class="note-box">
+        Fields below are now built to match the two live forms exactly (field names, dropdown values, and validation rules
+        pulled from their real page source). Both submit as real POST forms in a new tab — check that tab for the actual
+        result/confirmation from the server.
+      </div>
+      <div class="form-group">
+        <label>SYNOP Code:</label>
+        <textarea id="synopCode" class="synop-textarea" placeholder="AAXX 25064 43105 32597 72005 10322 20263 30014 40020 83531 333 59018="></textarea>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">2️⃣ Auto-Detected Data</div>
+      <div class="auto-detect-box" id="autoDetectBox" style="display:none;">
+        <div class="detect-item"><strong>📅 Date:</strong> <span id="detectDate">--</span></div>
+        <div class="detect-item"><strong>🕐 UTC Hour:</strong> <span id="detectUTC">--</span></div>
+        <div class="detect-item"><strong>📍 Station Index:</strong> <span id="detectStation">--</span></div>
+        <div class="detect-item"><strong>📡 Synoptic hour type:</strong> <span id="detectType">--</span></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">3️⃣ Source Form — Meteorological Centre Hyderabad (synops.php)</div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>DATE (txtddate):</label>
+          <input type="date" id="date">
+        </div>
+        <div class="form-group">
+          <label>SYNOP TIME (txtsynoptime):</label>
+          <select id="synopTime">
+            <option value="100">0000 UTC</option>
+            <option value="300">0300 UTC</option>
+            <option value="600">0600 UTC</option>
+            <option value="900">0900 UTC</option>
+            <option value="1200">1200 UTC</option>
+            <option value="1500">1500 UTC</option>
+            <option value="1800">1800 UTC</option>
+            <option value="2100">2100 UTC</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>INDEX NO (txtindex):</label>
+          <select id="indexNo">
+            <option value="">--Select--</option>
+            <option>43025</option><option>43081</option><option>43083</option>
+            <option>43086</option><option>43087</option><option>43105</option>
+            <option>43128</option><option>43133</option><option>43136</option>
+            <option>43137</option><option>43147</option><option>43149</option>
+            <option>43150</option><option>43168</option><option>43176</option>
+            <option>43177</option><option>43181</option><option>43182</option>
+            <option>43185</option><option>43187</option><option>43189</option>
+            <option>43212</option><option>43213</option><option>43220</option>
+            <option>43221</option><option>43237</option><option>43241</option>
+            <option>43243</option><option>43245</option><option>43271</option>
+            <option>43275</option><option>10202</option><option>10203</option>
+          </select>
+          <div class="hint">Only these indices exist on the live form's dropdown.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">4️⃣ Destination Form — AMSS Chennai (transmitAMSS1.php)</div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Sequence No (sqn):</label>
+          <select id="sequenceNo">
+            <option value="1">1</option><option value="2">2</option>
+            <option value="3">3</option><option value="4">4</option>
+            <option value="5">5</option><option value="6">6</option>
+            <option value="7">7</option><option value="8">8</option>
+          </select>
+          <div class="hint">One of the 8 daily synoptic slots — sent as a zero-padded 3-digit value (e.g. 1 → 001).</div>
+        </div>
+        <div class="form-group">
+          <label>Message type (test):</label>
+          <select id="msgType">
+            <option value="SM">SM — SYNOP 00/06/12/18 UTC</option>
+            <option value="SI">SI — SYNOP 03/09/15/21 UTC</option>
+            <option value="LS">LS — LATE SYNOP</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>TTAAii:</label>
+          <input type="text" id="ttaaii" readonly>
+        </div>
+        <div class="form-group">
+          <label>CCCC (station ICAO):</label>
+          <input type="text" id="cccc" value="VOHY" maxlength="4">
+          <div class="hint">Must start with VO/VE/VI/VA — verify this matches the reporting station.</div>
+        </div>
+        <div class="form-group">
+          <label>DDHHMM:</label>
+          <input type="text" id="ddhhmm" placeholder="250600" maxlength="6">
+        </div>
+        <div class="form-group">
+          <label>CCA (leave blank unless correction):</label>
+          <input type="text" id="cca" placeholder="CCA / CCB / CCC" maxlength="3">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Message text (message):</label>
+        <textarea id="formattedMessage" class="synop-textarea" readonly></textarea>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">5️⃣ Submit</div>
+      <div class="button-group">
+        <button class="btn-primary full" onclick="submitBoth()">🚀 SEND TO BOTH</button>
+        <button class="btn-secondary" onclick="submitToSource()">📤 Send to Hyderabad</button>
+        <button class="btn-secondary" onclick="submitToDest()">📤 Send to AMSS Chennai</button>
+        <button class="btn-info" onclick="copyMessage()">📋 Copy Message</button>
+        <button class="btn-warning" onclick="incrementSequenceManual()">🔢 Bump Sequence</button>
+        <button class="btn-danger full" onclick="resetAll()">❌ Clear All</button>
+      </div>
+      <div id="statusBox" class="status-box"></div>
+    </div>
+
+    <div class="section" id="quickLinks">
+      <div class="section-title">🔗 Quick Access — open forms manually</div>
+      <div class="hint" style="margin-bottom:10px;">Use these if auto-submit doesn't go through — opens the live form directly so you can check or fill it by hand.</div>
+      <div class="button-group">
+        <a class="btn-secondary" style="display:block;text-align:center;text-decoration:none;padding:14px 16px;border-radius:6px;font-weight:bold;" href="http://117.203.102.123:8088/tlng/synops/synops.php" target="_blank" rel="noopener">📂 Open Hyderabad Synops Form</a>
+        <a class="btn-secondary" style="display:block;text-align:center;text-decoration:none;padding:14px 16px;border-radius:6px;font-weight:bold;" href="http://218.248.26.227/transmitAMSS1.php" target="_blank" rel="noopener">📂 Open AMSS Chennai Form</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const SOURCE_URL = 'http://117.203.102.123:8088/tlng/synops/synops.php';
+const DEST_URL   = 'http://218.248.26.227/transmitAMSS1.php';
+
+const stationMap = {
+  '43105': 'VOHY', '43025': 'VOMD', '43128': 'VOHY'
+};
+
+const TTAAII_BY_TYPE = { SM: 'SMIN90', SI: 'SIIN90', LS: 'SXIN90' };
+const MAIN_HOURS = ['00','06','12','18'];
+const INTER_HOURS = ['03','09','15','21'];
+
+let lastParsed = null;
+
+document.getElementById('synopCode').addEventListener('input', e => parseSYNOP(e.target.value));
+document.getElementById('msgType').addEventListener('change', updateTTAAii);
+
+function updateTTAAii() {
+  const type = document.getElementById('msgType').value;
+  document.getElementById('ttaaii').value = TTAAII_BY_TYPE[type] || '';
+}
+
+// ---------- Parsing ----------
+function parseSYNOP(raw) {
+  const box = document.getElementById('autoDetectBox');
+  const ta = document.getElementById('synopCode');
+  ta.classList.remove('bad');
+
+  if (!raw || raw.trim().length < 10) { box.style.display = 'none'; lastParsed = null; return; }
+
+  const clean = raw.trim().replace(/\s+/g, ' ').replace(/\bCOR\b\s*/gi, '');
+  // formattedMessage will be set below after token splitting
+
+  const tokens = clean.split(' ').filter(Boolean);
+  const startIdx = tokens.findIndex(t => /^AAXX$/i.test(t));
+  let ddhhiwIdx = startIdx >= 0 ? startIdx + 1 : tokens.findIndex(t => /^\d{5}$/.test(t));
+  const ddhhiw = tokens[ddhhiwIdx];
+  const stationTok = tokens[ddhhiwIdx + 1];
+
+  if (!ddhhiw || !/^\d{5}$/.test(ddhhiw) || !stationTok || !/^\d{5}$/.test(stationTok)) {
+    ta.classList.add('bad');
+    box.style.display = 'none';
+    showStatus('⚠️ Could not find AAXX / YYGGiw / IIiii groups — check the code starts with AAXX.', 'warning');
+    lastParsed = null;
+    return;
+  }
+
+  const day = ddhhiw.slice(0, 2);
+  const hour = ddhhiw.slice(2, 4);
+
+  if (Number(day) < 1 || Number(day) > 31 || Number(hour) > 23) {
+    ta.classList.add('bad');
+    showStatus('⚠️ Day/hour out of range in YYGGiw group — double check the code.', 'error');
+  }
+
+  const now = new Date();
+  const year = now.getFullYear();
+  let month = now.getMonth() + 1;
+  if (Number(day) > now.getDate()) month -= 1;
+  if (month < 1) month = 12;
+  const monthStr = String(month).padStart(2, '0');
+  const dateStr = `${year}-${monthStr}${day.padStart(2,'0') === day ? '-' + day : '-' + day}`;
+
+  document.getElementById('date').value = `${year}-${monthStr}-${day}`;
+
+  // map hour to the form's odd option values (100 for 0000 UTC, else HHx100... see note)
+  const hourToValue = { '00':'100', '03':'300', '06':'600', '09':'900',
+                         '12':'1200', '15':'1500', '18':'1800', '21':'2100' };
+  const timeSelect = document.getElementById('synopTime');
+  if (hourToValue[hour]) {
+    timeSelect.value = hourToValue[hour];
+    timeSelect.classList.remove('bad');
+  } else {
+    timeSelect.classList.add('bad');
+    showStatus(`⚠️ Hour ${hour}Z is not one of the 8 standard synoptic hours — select the nearest manually.`, 'warning');
+  }
+
+  // Station dropdown — only select if it's actually one of the allowed options
+  const indexSelect = document.getElementById('indexNo');
+  const hasOption = Array.from(indexSelect.options).some(o => o.value === stationTok);
+  if (hasOption) {
+    indexSelect.value = stationTok;
+    indexSelect.classList.remove('bad');
+  } else {
+    indexSelect.value = '';
+    indexSelect.classList.add('bad');
+  }
+
+  // AMSS fields
+  document.getElementById('ddhhmm').value = day + hour + '00';
+  const msgTypeSelect = document.getElementById('msgType');
+  if (MAIN_HOURS.includes(hour)) msgTypeSelect.value = 'SM';
+  else if (INTER_HOURS.includes(hour)) msgTypeSelect.value = 'SI';
+  else msgTypeSelect.value = 'LS';
+  updateTTAAii();
+
+  // Format message for AMSS: first two tokens on line 1, rest on line 2
+  if (tokens.length >= 2) {
+    const line1 = tokens.slice(0, 2).join(' ');
+    const line2 = tokens.slice(2).join(' ');
+    document.getElementById('formattedMessage').value = line1 + '\n' + line2;
+  } else {
+    document.getElementById('formattedMessage').value = clean;
+  }
+
+  if (stationMap[stationTok]) {
+    document.getElementById('cccc').value = stationMap[stationTok];
+  }
+
+  document.getElementById('detectDate').textContent = `${year}-${monthStr}-${day}`;
+  document.getElementById('detectUTC').textContent = `${hour}00 UTC`;
+  document.getElementById('detectStation').textContent = hasOption
+    ? stationTok
+    : `${stationTok} — NOT in Hyderabad form's station list, select manually`;
+  document.getElementById('detectType').textContent = `${msgTypeSelect.value} (${TTAAII_BY_TYPE[msgTypeSelect.value]})`;
+
+  box.style.display = 'block';
+  lastParsed = { day, hour, station: stationTok, message: clean };
+}
+
+// ---------- Validation ----------
+function validateSource() {
+  const errors = [];
+  if (!document.getElementById('date').value) errors.push('Date is missing.');
+  if (!document.getElementById('indexNo').value) errors.push('Station index must be picked from the dropdown (parsed value may not be in the allowed list).');
+  if (!document.getElementById('formattedMessage').value.trim()) errors.push('SYNOP message is empty.');
+  return errors;
+}
+
+function validateDest() {
+  const errors = [];
+  const sqn = document.getElementById('sequenceNo').value;
+  const ttaaii = document.getElementById('ttaaii').value;
+  const cccc = document.getElementById('cccc').value.toUpperCase();
+  const ddhhmm = document.getElementById('ddhhmm').value;
+  const msg = document.getElementById('formattedMessage').value.trim();
+
+  if (!/^[1-8]$/.test(sqn)) errors.push('Sequence number must be between 1 and 8.');
+  if (ttaaii.length !== 6) errors.push('TTAAii must be 6 characters.');
+  if (!/^[0-9]{2}$/.test(ttaaii.slice(4,6)) || !/^(90|23|50)/.test(ttaaii.slice(4,6)))
+    errors.push('TTAAii last 2 digits must be 90, 23, or 50.');
+  if (cccc.length !== 4) errors.push('CCCC must be exactly 4 letters.');
+  if (!/^(VO|VE|VI|VA)/.test(cccc)) errors.push('CCCC must start with VO, VE, VI, or VA.');
+  if (!/^[0-3][0-9][0-2][0-9][0-5][0-9]$/.test(ddhhmm)) errors.push('DDHHMM format is invalid (expected 6 digits, e.g. 250600).');
+  if (!msg) errors.push('Message text is empty.');
+  return errors;
+}
+
+function showErrors(errors) {
+  const box = document.getElementById('statusBox');
+  box.className = 'status-box error';
+  box.innerHTML = '❌ Fix before sending:<ul class="error-list">' + errors.map(e => `<li>${e}</li>`).join('') + '</ul>';
+}
+
+// ---------- Real POST auto-submit ----------
+function autoSubmitForm(url, fields) {
+  const form = document.createElement('form');
+  form.method = 'POST';
+  form.action = url;
+  form.target = '_blank';
+  Object.entries(fields).forEach(([name, value]) => {
+    const input = document.createElement('input');
+    input.type = 'hidden';
+    input.name = name;
+    input.value = value;
+    form.appendChild(input);
+  });
+  document.body.appendChild(form);
+  form.submit();
+  document.body.removeChild(form);
+}
+
+function submitToSource() {
+  const errors = validateSource();
+  if (errors.length) { showErrors(errors); return; }
+  autoSubmitForm(SOURCE_URL, {
+    txtddate: document.getElementById('date').value,
+    txtsynoptime: document.getElementById('synopTime').value,
+    txtindex: document.getElementById('indexNo').value,
+    txtsynop: document.getElementById('formattedMessage').value,
+    insert: 'SUBMIT'
+  });
+  showStatus('✅ Submitted to Hyderabad form in a new tab — check it loaded/confirmed correctly.', 'success');
+}
+
+function submitToDest() {
+  const errors = validateDest();
+  if (errors.length) { showErrors(errors); return; }
+  autoSubmitForm(DEST_URL, {
+    sqn: document.getElementById('sequenceNo').value.padStart(3, '0'),
+    test: document.getElementById('msgType').value,
+    TTAAii: document.getElementById('ttaaii').value,
+    CCCC: document.getElementById('cccc').value.toUpperCase(),
+    DDHHMM: document.getElementById('ddhhmm').value,
+    CCA: document.getElementById('cca').value.toUpperCase(),
+    message: document.getElementById('formattedMessage').value
+  });
+  showStatus('✅ Submitted to AMSS Chennai form in a new tab — check it loaded/confirmed correctly.', 'success');
+}
+
+function submitBoth() {
+  const errS = validateSource();
+  const errD = validateDest();
+  if (errS.length || errD.length) { showErrors([...errS, ...errD]); return; }
+  submitToSource();
+  setTimeout(() => { submitToDest(); incrementSequence(); }, 800);
+}
+
+function copyMessage() {
+  const msg = document.getElementById('formattedMessage').value;
+  if (!msg) { showStatus('❌ No message to copy!', 'error'); return; }
+  const text = `Seq: ${document.getElementById('sequenceNo').value}\n${msg}`;
+  navigator.clipboard.writeText(text)
+    .then(() => showStatus('✅ Copied to clipboard!', 'success'))
+    .catch(() => showStatus('❌ Copy failed — select and copy manually.', 'error'));
+}
+
+function showStatus(message, type) {
+  const s = document.getElementById('statusBox');
+  s.innerHTML = message;
+  s.className = 'status-box ' + type;
+}
+
+function resetAll() {
+  document.getElementById('synopCode').value = '';
+  document.getElementById('synopCode').classList.remove('bad');
+  document.getElementById('date').value = '';
+  document.getElementById('synopTime').value = '100';
+  document.getElementById('indexNo').value = '';
+  document.getElementById('sequenceNo').value = '1';
+  document.getElementById('ddhhmm').value = '';
+  document.getElementById('cca').value = '';
+  document.getElementById('formattedMessage').value = '';
+  document.getElementById('cccc').value = 'VOHY';
+  document.getElementById('msgType').value = 'SM';
+  updateTTAAii();
+  document.getElementById('autoDetectBox').style.display = 'none';
+  lastParsed = null;
+  showStatus('🔄 Cleared!', 'success');
+}
+
+function incrementSequence() {
+  const seq = document.getElementById('sequenceNo');
+  const next = parseInt(seq.value, 10) + 1;
+  seq.value = next > 8 ? '1' : String(next);
+}
+function incrementSequenceManual() {
+  incrementSequence();
+  showStatus(`🔢 Sequence bumped to ${document.getElementById('sequenceNo').value}`, 'success');
+}
+
+updateTTAAii();
+
+
+// ═══════════════════════════════════════════════════════════════
+// ALARM SCHEDULER
+// ═══════════════════════════════════════════════════════════════
+
+let alarmTarget = null;
+let alarmTimer = null;
+let countTimer = null;
+let wakeLockObj = null;
+let audioCtx = null;
+let installPrompt = null;
+let pushSubscription = null;
+const LS = 'synop_v2';
+
+// ═══════════════════════════════════════════════════════════════
+// SERVICE WORKER + PUSH (server does the real send at each
+// synoptic hour and pushes a notification here to confirm — this
+// is what wakes the phone even if it's locked/backgrounded).
+// ═══════════════════════════════════════════════════════════════
+
+function urlBase64ToUint8Array(base64String) {
+  const padding = '='.repeat((4 - base64String.length % 4) % 4);
+  const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+  const raw = atob(base64);
+  return Uint8Array.from([...raw].map(c => c.charCodeAt(0)));
+}
+
+async function registerSW() {
+  if (!('serviceWorker' in navigator)) return null;
+  try {
+    const reg = await navigator.serviceWorker.register('./sw.js');
+    return reg;
+  } catch (e) {
+    console.error('SW registration failed', e);
+    return null;
+  }
+}
+
+function currentFormData() {
+  return {
+    date: document.getElementById('date').value,
+    synopTime: document.getElementById('synopTime').value,
+    indexNo: document.getElementById('indexNo').value,
+    sequenceNo: document.getElementById('sequenceNo').value,
+    msgType: document.getElementById('msgType').value,
+    ttaaii: document.getElementById('ttaaii').value,
+    cccc: document.getElementById('cccc').value,
+    ddhhmm: document.getElementById('ddhhmm').value,
+    cca: document.getElementById('cca').value,
+    formattedMessage: document.getElementById('formattedMessage').value
+  };
+}
+
+async function sendSubscriptionToServer(formData) {
+  if (!pushSubscription) return;
+  try {
+    await fetch('/subscribe', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ subscription: pushSubscription, formData })
+    });
+  } catch (e) {
+    console.error('Failed to reach push server', e);
+  }
+}
+
+async function subscribeToPush() {
+  const hint = document.getElementById('notifyHint');
+  if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
+    hint.textContent = 'Push not supported on this browser';
+    hint.style.color = '#dc3545';
+    return;
+  }
+  const reg = await registerSW();
+  if (!reg) return;
+
+  try {
+    const keyRes = await fetch('/vapidPublicKey');
+    const { publicKey } = await keyRes.json();
+    let sub = await reg.pushManager.getSubscription();
+    if (!sub) {
+      sub = await reg.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: urlBase64ToUint8Array(publicKey)
+      });
+    }
+    pushSubscription = sub.toJSON();
+    localStorage.setItem(LS + '_pushSub', JSON.stringify(pushSubscription));
+    await sendSubscriptionToServer(currentFormData());
+    hint.textContent = '✅ Server-scheduled sending active';
+    hint.style.color = '#155724';
+  } catch (e) {
+    console.error('Push subscribe failed', e);
+    hint.textContent = 'Could not reach push server (deploy it first — see README)';
+    hint.style.color = '#dc3545';
+  }
+}
+
+// ── PWA Install ──
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  installPrompt = e;
+  document.getElementById('installHint').innerHTML = '<span style="color:#7c3aed;font-weight:bold;">✅ Auto-install ready! Click the purple button above.</span>';
+});
+
+// Manual install guides
+document.getElementById('chromeInstallBtn').addEventListener('click', () => {
+  showStatus('📱 Chrome: Tap ⋮ (3 dots) → "Add to Home screen" → "Add"', 'success');
+});
+document.getElementById('samsungInstallBtn').addEventListener('click', () => {
+  showStatus('📱 Samsung: Tap ⋮ → "Add page to" → "Home screen" → "Add"', 'success');
+});
+
+document.getElementById('installBtn').addEventListener('click', async () => {
+  if (!installPrompt) {
+    showStatus('Install not available. Use browser menu → Add to Home Screen.', 'warning');
+    return;
+  }
+  installPrompt.prompt();
+  const result = await installPrompt.userChoice;
+  if (result.outcome === 'accepted') {
+    showStatus('✅ App installed! Find it on your home screen.', 'success');
+    document.getElementById('installRow').style.display = 'none';
+  } else {
+    showStatus('Install cancelled.', 'warning');
+  }
+  installPrompt = null;
+});
+
+// ── Persistence ──
+function saveData() {
+  const d = {
+    synopCode: document.getElementById('synopCode').value,
+    date: document.getElementById('date').value,
+    synopTime: document.getElementById('synopTime').value,
+    indexNo: document.getElementById('indexNo').value,
+    sequenceNo: document.getElementById('sequenceNo').value,
+    msgType: document.getElementById('msgType').value,
+    cccc: document.getElementById('cccc').value,
+    ddhhmm: document.getElementById('ddhhmm').value,
+    cca: document.getElementById('cca').value,
+    formattedMessage: document.getElementById('formattedMessage').value,
+    alarmTime: document.getElementById('alarmTime').value,
+    savedAt: Date.now()
+  };
+  localStorage.setItem(LS, JSON.stringify(d));
+  showStatus('💾 Saved!', 'success');
+
+  // Keep the server's copy in sync so the next scheduled send uses this data.
+  if (!pushSubscription) {
+    const stored = localStorage.getItem(LS + '_pushSub');
+    if (stored) { try { pushSubscription = JSON.parse(stored); } catch (e) {} }
+  }
+  if (pushSubscription) sendSubscriptionToServer(currentFormData());
+}
+
+function loadData() {
+  try {
+    const raw = localStorage.getItem(LS);
+    if (!raw) return false;
+    const d = JSON.parse(raw);
+    if (d.synopCode) document.getElementById('synopCode').value = d.synopCode;
+    if (d.date) document.getElementById('date').value = d.date;
+    if (d.synopTime) document.getElementById('synopTime').value = d.synopTime;
+    if (d.indexNo) document.getElementById('indexNo').value = d.indexNo;
+    if (d.sequenceNo) document.getElementById('sequenceNo').value = d.sequenceNo;
+    if (d.msgType) { document.getElementById('msgType').value = d.msgType; updateTTAAii(); }
+    if (d.cccc) document.getElementById('cccc').value = d.cccc;
+    if (d.ddhhmm) document.getElementById('ddhhmm').value = d.ddhhmm;
+    if (d.cca !== undefined) document.getElementById('cca').value = d.cca;
+    if (d.formattedMessage) document.getElementById('formattedMessage').value = d.formattedMessage;
+    if (d.alarmTime) document.getElementById('alarmTime').value = d.alarmTime;
+    if (d.synopCode) parseSYNOP(d.synopCode);
+    return true;
+  } catch(e) { return false; }
+}
+
+// ── Audio / Vibrate / Notify ──
+function beep() {
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const t = audioCtx.currentTime;
+    [0, 0.4, 0.8, 1.2].forEach(delay => {
+      const o = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      o.connect(g); g.connect(audioCtx.destination);
+      o.type = 'square';
+      o.frequency.setValueAtTime(900, t + delay);
+      g.gain.setValueAtTime(0.3, t + delay);
+      g.gain.exponentialRampToValueAtTime(0.001, t + delay + 0.4);
+      o.start(t + delay); o.stop(t + delay + 0.4);
+    });
+  } catch(e) {}
+}
+function buzz() {
+  if (navigator.vibrate) navigator.vibrate([500, 150, 500, 150, 500, 150, 800]);
+}
+async function notify(title, body) {
+  if (!('Notification' in window)) return;
+  if (Notification.permission !== 'granted') return;
+  try { new Notification(title, { body, requireInteraction: true }); }
+  catch(e) {}
+}
+
+// ── Wake Lock ──
+async function toggleWake() {
+  const btn = document.getElementById('wakeLockBtn');
+  const hint = document.getElementById('wakeLockHint');
+  if (!('wakeLock' in navigator)) {
+    hint.textContent = 'Not supported';
+    hint.style.color = '#dc3545';
+    return;
+  }
+  if (wakeLockObj) {
+    await wakeLockObj.release();
+    wakeLockObj = null;
+    btn.textContent = 'Enable';
+    btn.style.background = '#6b7280';
+    hint.textContent = 'Off';
+    hint.style.color = '#777';
+    document.getElementById('keepAliveAudio').pause();
+  } else {
+    try {
+      wakeLockObj = await navigator.wakeLock.request('screen');
+      btn.textContent = '🔓 On';
+      btn.style.background = '#28a745';
+      hint.textContent = '✅ Screen stays on';
+      hint.style.color = '#155724';
+      wakeLockObj.addEventListener('release', () => {
+        wakeLockObj = null;
+        btn.textContent = 'Enable';
+        btn.style.background = '#6b7280';
+        hint.textContent = 'Released';
+        hint.style.color = '#856404';
+      });
+      const a = document.getElementById('keepAliveAudio');
+      a.volume = 0.01; a.play().catch(() => {});
+    } catch(e) {
+      hint.textContent = 'Failed';
+      hint.style.color = '#dc3545';
+    }
+  }
+}
+
+// ── Overlay ──
+function showOverlay(msg) {
+  document.getElementById('overlayMsg').textContent = msg || 'Tap below to send both forms';
+  document.getElementById('alarmOverlay').style.display = 'flex';
+  if ('wakeLock' in navigator && !wakeLockObj) {
+    navigator.wakeLock.request('screen').then(wl => {
+      wakeLockObj = wl;
+      document.getElementById('wakeLockBtn').textContent = '🔓 On';
+      document.getElementById('wakeLockBtn').style.background = '#28a745';
+    }).catch(() => {});
+  }
+}
+function hideOverlay() {
+  document.getElementById('alarmOverlay').style.display = 'none';
+}
+
+// ── Trigger alarm ──
+function triggerAlarm(reason) {
+  beep(); buzz();
+  notify('SYNOP ALARM!', reason || 'Time to transmit!');
+  showOverlay(reason);
+  document.getElementById('alarmStatusBox').innerHTML = '<span style="color:#dc2626;font-weight:bold;">🚨 ALARM ACTIVE — TAP TO SEND</span>';
+}
+
+// ── Send ──
+function doSend() {
+  const errS = validateSource();
+  const errD = validateDest();
+  if (errS.length || errD.length) {
+    showErrors([...errS, ...errD]);
+    document.getElementById('overlayMsg').textContent = '❌ Fix errors above, then tap again';
+    return;
+  }
+  hideOverlay();
+  submitBoth();
+  showStatus('✅ Sent! Check new tabs.', 'success');
+  localStorage.setItem(LS + '_lastSent', Date.now().toString());
+}
+
+// ── Set Alarm ──
+document.getElementById('setAlarmBtn').addEventListener('click', () => {
+  const tv = document.getElementById('alarmTime').value;
+  if (!tv) { showStatus('Pick a time', 'warning'); return; }
+  const [h, m] = tv.split(':').map(Number);
+  const now = new Date();
+  let target = new Date(now.getFullYear(), now.getMonth(), now.getDate(), h, m, 0);
+  const diffMs = now - target;
+  if (diffMs >= 0 && diffMs < 180000) {
+    showStatus('⏰ Time is NOW! Firing...', 'success');
+    triggerAlarm('Alarm time reached!');
+    return;
+  }
+  if (target <= now) target.setDate(target.getDate() + 1);
+  alarmTarget = target;
+  localStorage.setItem(LS + '_alarmTarget', target.getTime().toString());
+  if (alarmTimer) clearTimeout(alarmTimer);
+  if (countTimer) clearInterval(countTimer);
+  const ms = target - now;
+  alarmTimer = setTimeout(() => triggerAlarm('Scheduled alarm reached!'), ms);
+  const box = document.getElementById('alarmStatusBox');
+  countTimer = setInterval(() => {
+    const d = alarmTarget - new Date();
+    if (d <= 0) { box.innerHTML = '<span style="color:#dc2626;font-weight:bold;">🚨 FIRING!</span>'; return; }
+    const hr = String(Math.floor(d / 3600000)).padStart(2, '0');
+    const mn = String(Math.floor((d % 3600000) / 60000)).padStart(2, '0');
+    const sc = String(Math.floor((d % 60000) / 1000)).padStart(2, '0');
+    box.innerHTML = `Next: <strong>${tv}</strong> — <span style="color:#2a5298;font-weight:bold;">${hr}:${mn}:${sc}</span>`;
+  }, 1000);
+  box.innerHTML = `Next: <strong>${tv}</strong> — set`;
+  showStatus(`✅ Alarm: ${tv}`, 'success');
+});
+
+// ── Cancel ──
+document.getElementById('cancelAlarmBtn').addEventListener('click', () => {
+  if (alarmTimer) clearTimeout(alarmTimer);
+  if (countTimer) clearInterval(countTimer);
+  alarmTarget = null;
+  localStorage.removeItem(LS + '_alarmTarget');
+  hideOverlay();
+  document.getElementById('alarmStatusBox').textContent = 'Alarm cancelled';
+});
+
+// ── Save ──
+document.getElementById('saveDataBtn').addEventListener('click', saveData);
+
+// ── Send Now ──
+document.getElementById('sendNowBtn').addEventListener('click', () => {
+  const errS = validateSource();
+  const errD = validateDest();
+  if (errS.length || errD.length) { showErrors([...errS, ...errD]); return; }
+  beep(); buzz();
+  submitBoth();
+});
+
+// ── Test ──
+document.getElementById('testAlarmBtn').addEventListener('click', () => {
+  beep(); buzz(); notify('Test', 'Working!');
+  showStatus('🔔 Test OK', 'success');
+});
+document.getElementById('testSubmitBtn').addEventListener('click', () => {
+  const errS = validateSource();
+  const errD = validateDest();
+  if (errS.length || errD.length) { showErrors([...errS, ...errD]); return; }
+  submitBoth();
+});
+
+// ── Overlay buttons ──
+document.getElementById('overlaySendBtn').addEventListener('click', doSend);
+document.getElementById('overlayDismiss').addEventListener('click', hideOverlay);
+
+// ── Wake lock / notify ──
+document.getElementById('wakeLockBtn').addEventListener('click', toggleWake);
+document.getElementById('notifyBtn').addEventListener('click', async () => {
+  const btn = document.getElementById('notifyBtn');
+  const hint = document.getElementById('notifyHint');
+  if (!('Notification' in window)) { hint.textContent = 'Not supported'; return; }
+  const p = await Notification.requestPermission();
+  if (p === 'granted') {
+    btn.textContent = '✅ On';
+    btn.style.background = '#28a745';
+    hint.textContent = 'Subscribing to server...';
+    notify('SYNOP', 'Notifications ready');
+    await subscribeToPush();
+  } else {
+    hint.textContent = 'Denied';
+    hint.style.color = '#dc3545';
+  }
+});
+
+// ── Presets ──
+document.querySelectorAll('.preset-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.getElementById('alarmTime').value = btn.dataset.time;
+    document.querySelectorAll('.preset-btn').forEach(b => { b.style.background='#e2e8f0'; b.style.color='#333'; });
+    btn.style.background = '#2a5298'; btn.style.color = '#fff';
+  });
+});
+
+// ═══════════════════════════════════════════════════════════════
+// PAGE LOAD — Check for alarm time immediately
+// ═══════════════════════════════════════════════════════════════
+
+registerSW();
+(function initOnLoad() {
+  const box = document.getElementById('alarmStatusBox');
+  const hadData = loadData();
+
+  const storedSub = localStorage.getItem(LS + '_pushSub');
+  if (storedSub) { try { pushSubscription = JSON.parse(storedSub); } catch (e) {} }
+  const now = new Date();
+  const nowMs = now.getTime();
+
+  // Check stored alarm
+  const savedTarget = localStorage.getItem(LS + '_alarmTarget');
+  if (savedTarget) {
+    const targetMs = parseInt(savedTarget, 10);
+    if (nowMs >= targetMs && nowMs < targetMs + 900000) {
+      box.innerHTML = '<span style="color:#dc2626;font-weight:bold;">🚨 ALARM TIME! TAP TO SEND</span>';
+      triggerAlarm('Alarm time reached!');
+      return;
+    }
+    if (targetMs > nowMs) {
+      alarmTarget = new Date(targetMs);
+      alarmTimer = setTimeout(() => triggerAlarm('Scheduled alarm!'), targetMs - nowMs);
+      const tv = String(alarmTarget.getHours()).padStart(2,'0') + ':' + String(alarmTarget.getMinutes()).padStart(2,'0');
+      box.innerHTML = `⏰ Alarm set: <strong>${tv}</strong>`;
+      return;
+    }
+    if (nowMs >= targetMs + 900000) {
+      localStorage.removeItem(LS + '_alarmTarget');
+    }
+  }
+
+  // Check synoptic time
+  const hr = now.getHours();
+  const mn = now.getMinutes();
+  const synoptic = [0, 3, 6, 9, 12, 15, 18, 21];
+  if (synoptic.includes(hr) && mn < 10) {
+    const tv = String(hr).padStart(2,'0') + ':00';
+    document.getElementById('alarmTime').value = tv;
+    box.innerHTML = '<span style="color:#28a745;font-weight:bold;">⏰ SYNOPTIC TIME (' + tv + ') — TAP TO SEND</span>';
+    triggerAlarm('Synoptic hour: ' + tv + ' UTC!');
+    return;
+  }
+
+  let next = synoptic.find(h => h > hr);
+  if (!next) next = 0;
+  const nextStr = String(next).padStart(2,'0') + ':00';
+  if (hadData) {
+    box.textContent = '💾 Data loaded. Next synoptic: ' + nextStr + ' UTC';
+  } else {
+    box.textContent = 'Ready. Next synoptic: ' + nextStr + ' UTC. Paste code & Save.';
+  }
+})();
+
+// ── Visibility change ──
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) {
+    const savedTarget = localStorage.getItem(LS + '_alarmTarget');
+    if (savedTarget) {
+      const targetMs = parseInt(savedTarget, 10);
+      if (Date.now() >= targetMs && Date.now() < targetMs + 900000) {
+        triggerAlarm('Alarm fired while you were away!');
+      }
+    }
+  }
+});
+
+// ── Keep-alive ──
+setInterval(() => {
+  if (alarmTarget) {
+    const diff = alarmTarget - new Date();
+    if (diff > 0 && diff < 120000 && !wakeLockObj && ('wakeLock' in navigator)) {
+      navigator.wakeLock.request('screen').then(wl => {
+        wakeLockObj = wl;
+        wl.addEventListener('release', () => { wakeLockObj = null; });
+      }).catch(() => {});
+    }
+  }
+}, 10000);
+
+</script>
+</body>
+</html>

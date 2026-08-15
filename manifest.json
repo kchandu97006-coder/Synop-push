@@ -1,0 +1,31 @@
+{
+  "name": "SYNOP Auto-Transmitter",
+  "short_name": "SYNOP",
+  "description": "Auto-transmit SYNOP codes to IMD Hyderabad and AMSS Chennai",
+  "start_url": "./pwa.html",
+  "scope": "./",
+  "id": "./pwa.html",
+  "display": "standalone",
+  "background_color": "#1e3c72",
+  "theme_color": "#2a5298",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect fill='%232a5298' width='192' height='192' rx='24'/%3E%3Ctext x='96' y='120' font-size='100' text-anchor='middle' fill='white'%3E%F0%9F%8C%A4%3C/text%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect fill='%232a5298' width='512' height='512' rx='64'/%3E%3Ctext x='256' y='320' font-size='260' text-anchor='middle' fill='white'%3E%F0%9F%8C%A4%3C/text%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect fill='%232a5298' width='512' height='512'/%3E%3Ctext x='256' y='320' font-size='260' text-anchor='middle' fill='white'%3E%F0%9F%8C%A4%3C/text%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}
